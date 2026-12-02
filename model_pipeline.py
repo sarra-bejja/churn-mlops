@@ -72,3 +72,30 @@ def load_model(path="classifier.joblib"):
     model = joblib.load(path)
     print(f"Modèle chargé depuis {path}")
     return model
+
+
+FEATURE_COLUMNS = [
+    "CreditScore",
+    "Gender",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+]
+
+
+def predict_model(model, features):
+    """Prédit si un client va partir (1) ou rester (0).
+
+    Args:
+        model: modèle entraîné.
+        features (dict): les 9 caractéristiques du client.
+
+    Returns:
+        int: 1 si le client va partir, 0 s'il va rester.
+    """
+    client = pd.DataFrame([features], columns=FEATURE_COLUMNS)
+    return int(model.predict(client)[0])

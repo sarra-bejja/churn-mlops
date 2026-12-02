@@ -122,6 +122,18 @@ def predict() -> None:
     logger.info("Prediction complete.")
 
 
+@task(name="start-api")
+def start_api() -> None:
+    """Lance l'API FastAPI avec uvicorn (Ctrl+C pour l'arrêter)."""
+    logger = get_run_logger()
+    logger.info("Starting FastAPI on http://127.0.0.1:8000/docs")
+    cmd = [PYTHON_BIN, "-m", "uvicorn", "app:app"]
+    try:
+        _run([*cmd, "--host", "127.0.0.1", "--port", "8000"])
+    except KeyboardInterrupt:
+        logger.info("API stopped.")
+
+
 # ---------------------------------------------------------------- FLOWS
 @flow(name="install", log_prints=True)
 def flow_install() -> None:
@@ -158,6 +170,12 @@ def flow_predict() -> None:
     predict()
 
 
+@flow(name="api", log_prints=True)
+def flow_api() -> None:
+    """Flow : lancement de l'API FastAPI."""
+    start_api()
+
+
 @flow(name="all", log_prints=True)
 def flow_all() -> None:
     """Flow : pipeline complet (git, code, données, modèle)."""
@@ -180,6 +198,7 @@ FLOWS = {
     "entrainement": flow_train,
     "evaluate": flow_evaluate,
     "predict": flow_predict,
+    "api": flow_api,
     "all": flow_all,
 }
 
